@@ -1,0 +1,277 @@
+Summer of Innovation Coding Club, IIT Dharwad
+Intelligent Route Planning and Adaptive Optimization System
+Coding Club, IIT Dharwad
+Summer of Innovation
+1. Part A: Sightseeing Route Optimization (Distance-
+Aware and Diversity-Constrained)
+1.1 Problem Statement
+The objective of this component is to design an intelligent route planning system that determines
+an optimal sightseeing path from a given starting location to a specified destination while selecting
+a subset of intermediate locations to visit.
+Each location is characterized by an initial satisfaction score, a category tag (such as historical,
+nature, or food), and a detour distance required to include it in the route.
+Unlike traditional routing problems, satisfaction is not constant. It decreases as the total distance
+travelled before reaching a location increases. This models real-world effects such as fatigue and
+reduced excitement.
+Additionally, if too many locations of the same category are visited, a penalty is applied to dis-
+courage repetition and promote diversity.
+1.2 Key Concepts and Definitions
+Travel Distance:Distance between two locations computed using maps.
+Cumulative Distance:Total distance travelled before reaching a location.
+Distance Budget:Maximum allowed total distance.
+Category Threshold (n):Maximum visits per category without penalty.
+Satisfaction Decay:Reduction in score based on cumulative distance.
+Category Penalty:A penalty (10%) applied when category limit is exceeded.
+1.3 Satisfaction Decay Model
+To model the reduction in satisfaction due to increasing travel distance, we define a distance-based
+decay function.
+The effective satisfaction score of a location is computed as:
+Seffective =S·e−k·d
+where:
+•Sis the original satisfaction score of the location
+•dis the cumulative distance travelled before reaching the location
+•kis the decay constant controlling the rate of reduction
+In our implementation, we choosek= 0.1, which provides a balanced trade-off between preserving
+value for nearby locations and penalizing locations that are visited later in the route.
+This exponential model ensures that satisfaction decreases smoothly and realistically as travel
+distance increases, effectively capturing fatigue and reduced engagement over longer journeys.
+--- PAGE BREAK ---
+Summer of Innovation Coding Club, IIT Dharwad
+1.4 Objective
+•Maximize total effective satisfaction after decay and penalties.
+•Stay within the given distance budget.
+•Ensure diversity across categories.
+1.5 Core Challenges
+The problem is sequence-dependent since visiting order affects satisfaction. It also involves bal-
+ancing selection, distance constraints, and category diversity simultaneously.
+1.6 Illustrative Example
+Start: College
+End: Beach
+Distance Budget: 50 km
+Category Threshold: 2
+Locations:
+•Fort: Score 10, Historical, 5 km
+•Museum: Score 8, Historical, 4 km
+•Temple: Score 7, Historical, 6 km
+•Waterfall: Score 9, Nature, 10 km
+Route: College→Museum→Fort→Temple→Beach
+As distance increases, satisfaction decays. Since three historical locations are visited, the last one
+incurs a penalty.
+1.7 Additional Example for Clarity
+To better understand the impact of distance-based satisfaction decay and category-based penalties,
+consider the following scenario:
+Start: City Center
+End: Hill View
+Distance Budget: 40 km
+Category Threshold (n): 1
+Locations:
+•Cafe: Score = 6, Category = Food, Detour = 3 km
+•Restaurant: Score = 9, Category = Food, Detour = 5 km
+•Park: Score = 8, Category = Nature, Detour = 6 km
+Possible routes include:
+•Route 1: City Center→Cafe→Restaurant→Park→Hill View
+•Route 2: City Center→Park→Cafe→Hill View
+Note:
+•The satisfaction score of each location will decrease depending on the total distance travelled
+before reaching it.
+•If more than one location from the same category (Food) is visited, a penalty will be applied.
+•Different route orders will result in different effective satisfaction values.
+--- PAGE BREAK ---
+Summer of Innovation Coding Club, IIT Dharwad
+This example is intended to highlight that both the selection of locations and their visiting order
+play a crucial role in determining the optimal route.
+1.8 Web Application Requirements
+•Input for source, destination, and locations
+•Adjustable distance budget and category threshold
+•Map visualization of route
+•Display of effective satisfaction and total distance
+1.9 Deliverables
+•Algorithm implementation handling both static and dynamic routing.
+•Integrated web application with real-time visualization.
+•Technical documentation explaining routing strategy and update handling.
+2. PartB:DynamicRideSharingwithFlexibleRouting
+2.1 Problem Statement
+This component involves designing a ride-sharing system that dynamically computes and updates
+routes as new ride requests arrive.
+Each request consists of a pickup and drop location along with a flexibility constraint that defines
+the maximum allowable detour.
+The system must efficiently integrate new requests into the existing route without recomputing
+everything.
+2.2 Key Concepts and Constraints
+Pickup-Drop Constraint:Pickup must occur before drop.
+Flexibility Margin:Maximum allowed detour per request.
+Vehicle Capacity:Maximum passengers at any time.
+Dynamic Updates:New requests added during execution.
+2.3 Objective
+•Minimize total travel distance
+•Maximize ride-sharing efficiency
+•Respect flexibility, capacity, and order constraints
+2.4 Core Challenges
+Balancing optimal routing with real-time updates while maintaining route stability and efficiency.
+2.5 Input Format
+The system receives the following inputs:
+•Source location:(x s, ys)
+•Destination location:(x d, yd)
+•Vehicle capacity:C
+•Number of ride requests:M
+--- PAGE BREAK ---
+Summer of Innovation Coding Club, IIT Dharwad
+•For each request:
+–Pickup location:(px
+i, py
+i)
+–Drop-off location:(dx
+i, dy
+i)
+–Base distance between pickup and drop:dist i
+–Flexibility margin:∆ i
+Constraint:For every request, the total distance travelled while servicing that request must not
+exceed:
+dist i+ ∆ i
+2.6 Illustrative Example
+Consider the following scenario:
+Vehicle Capacity:2
+Initial Request:
+•Request 1: A→B
+•Base distance = 10 km
+•Flexibility = +3 km
+Initial Route:
+Start→A→B
+New Request Arrives:
+•Request 2: C→D
+•Base distance = 8 km
+•Flexibility = +2 km
+The system evaluates whether inserting this request into the existing route is feasible.
+Suppose insertingCandDincreases the total route distance by 2 km.
+Since:
+New distance= 12≤10 + 3 = 13
+the request can be accepted.
+Updated Route:
+Start→A→C→B→D
+Passenger Count During Route:
+Location Passengers in Vehicle
+Start 0
+A (pickup) 1
+C (pickup) 2
+B (drop) 1
+D (drop) 0
+Observation:
+--- PAGE BREAK ---
+Summer of Innovation Coding Club, IIT Dharwad
+•The new request is accepted only because it satisfies the flexibility constraint.
+•The pickup-before-drop constraint is maintained.
+•The vehicle capacity is not exceeded at any point.
+•The route is updated without recomputing from scratch.
+2.7 Output Format
+The system should output:
+•Final route sequence:
+S→P 1→···→D 1→···→Destination
+•Total travel distance
+•Runtime of the algorithm
+•Number of active passengers at each step (optional but recommended)
+2.8 Illustrative Example with Distance Matrix
+To clearly demonstrate route updates and insertion logic, consider the following example where
+distances between all locations are provided. Or it can be computed using coordinates or external
+map services such as Google Maps or OpenStreetMap.
+Locations:Start (S), A, B, C, D
+Distance Matrix (in km):
+SABCD
+S048610
+A40537
+B85042
+C63406
+D107260
+Vehicle Capacity:2
+Initial Request:
+•Request 1: A→B
+•Base distance = 5 km
+•Flexibility = +3 km
+Initial Route:
+S→A→B
+Total distance:
+S→A= 4, A→B= 5⇒9km
+New Request Arrives:
+•Request 2: C→D
+•Base distance = 6 km
+•Flexibility = +2 km
+--- PAGE BREAK ---
+Summer of Innovation Coding Club, IIT Dharwad
+The system evaluates possible insertion positions forCandDin the existing route.
+One possible updated route is:
+S→A→C→B→D
+Distance Calculation:
+S→A= 4
+A→C= 3
+C→B= 4
+B→D= 2
+Total =4 + 3 + 4 + 2 = 13km
+Constraint Check:
+For Request 1:
+A→C→B= 3 + 4 = 7≤5 + 3 = 8
+For Request 2:
+C→B→D= 4 + 2 = 6≤6 + 2 = 8
+Passenger Count:
+Location Passengers
+S 0
+A 1
+C 2
+B 1
+D 0
+Observation:
+•The distance matrix allows precise computation of route cost.
+•The new request is inserted without violating flexibility constraints.
+•Pickup-before-drop order is maintained.
+•Vehicle capacity is respected at all times.
+2.9 Dynamic Routing
+New requests are inserted into the route efficiently while preserving constraints and minimizing
+disruption.
+2.10 Web Application Requirements
+•Real-time request input
+•Map-based visualization
+•Display of route and passenger count
+•Live updates
+2.11 Deliverables
+•Algorithm implementation handling routing.
+•Integrated web application with real-time visualization.
+•Technical documentation explaining routing strategy and update handling.
+--- PAGE BREAK ---
+Summer of Innovation Coding Club, IIT Dharwad
+3. Evaluation Criteria
+The performance of the proposed system will be evaluated based on multiple criteria that collec-
+tively measure both the quality of the solution and the efficiency of the implementation.
+Evaluation Component Weightage
+Algorithm Performance (Quality of
+Route, Constraint Handling, Cor-
+rectness)40%
+Algorithm Efficiency (Runtime,
+Scalability, Handling Dynamic
+Updates)20%
+Distance Optimization (Minimiza-
+tion of Total Travel Distance)15%
+Web Application (UI/UX, Visual-
+ization, Real-time Updates, Usabil-
+ity)25%
+Detailed Explanation of Criteria:
+Algorithm Performance:Measures how well the solution satisfies all constraints and produces
+high-quality routes. This includes correct implementation of satisfaction decay, category penalties,
+pickup-drop ordering, and feasibility.
+Algorithm Efficiency:Evaluates the time taken to compute results and the ability to handle
+larger inputs and dynamic updates efficiently without excessive recomputation.
+Distance Optimization:Assesses how effectively the algorithm minimizes total travel distance
+while maintaining solution quality.
+Web Application:Focuses on user experience, responsiveness, clarity of visualization, and cor-
+rectness of displayed outputs.
+Final Scoring Formula:
+The final score will be determined as a weighted combination of:
+•Time taken to generate the solution
+•Quality of the computed route (distance + satisfaction optimization)
+4. Bonus Features (Up to +15%)
+Additional features that go beyond the core requirements can earn bonus marks. These features
+highlight innovation, technical depth, and enhanced user experience.
+•Implementation of 3D map visualization or route animation for better understanding of the
+route.
+•Use of advanced optimization techniques or real-time data (such as traffic) to improve solution
+quality.
+Note:Bonus marks are awarded based on the quality of implementation and level of integration
+into the overall system, and may not necessarily sum linearly.
+--- PAGE BREAK ---
