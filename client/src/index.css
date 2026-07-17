@@ -1156,6 +1156,12 @@ input[type="range"]::-webkit-slider-thumb:hover {
   border: 1px solid rgba(244, 63, 94, 0.3);
 }
 
+.answer-key-badge.pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
 /* ===== Info Alert ===== */
 .alert.info {
   background: rgba(59, 130, 246, 0.1);

@@ -90,8 +90,18 @@ export default function RideSharingPanel({ onRouteUpdate, emitRideRequest, lastE
       addFeed({ ts, message: data.newRequestId ? `Request #${data.newRequestId} inserted (+${data.insertionInfo?.distanceIncrease?.toFixed(2) ?? "?"} km)` : "Route initialized", ok: true });
     }
     if (type === "ride_result") {
-      setRideResult(data);
+      // Don't set rideResult state anymore to avoid the giant alert box
       addFeed({ ts, message: data.success ? `OK: ${data.message}` : `FAIL: ${data.reason}`, ok: data.success });
+      if (data.success) {
+        setPendingRequests(prev => {
+          if (prev.length > 0) {
+            const nextList = prev.slice(1);
+            setNewReq(nextList.length > 0 ? nextList[0] : { pickup: { name: "" }, drop: { name: "" }, baseDist: "", flexibility: "" });
+            return nextList;
+          }
+          return prev;
+        });
+      }
     }
     if (type === "route_reset") {
       setRideState(null); setSessionActive(false);
@@ -254,7 +264,6 @@ export default function RideSharingPanel({ onRouteUpdate, emitRideRequest, lastE
     }
 
     emitRideRequest(payload);
-    setRideResult(null);
   };
 
   // Find matching expected results for active test case (only valid in matrix mode)
@@ -496,8 +505,8 @@ export default function RideSharingPanel({ onRouteUpdate, emitRideRequest, lastE
                   <div className="answer-key-row">
                     <span className="answer-key-label">Expected Distance:</span>
                     <span className="answer-key-value">{activeTC.expectedDistance} km</span>
-                    <span className={`answer-key-badge ${Math.abs(rideState.totalDistance - activeTC.expectedDistance) < 0.5 ? "pass" : "fail"}`}>
-                      {Math.abs(rideState.totalDistance - activeTC.expectedDistance) < 0.5 ? "✓ PASS" : "✗ FAIL"}
+                    <span className={`answer-key-badge ${pendingRequests.length > 0 ? "pending" : (Math.abs(rideState.totalDistance - activeTC.expectedDistance) < 0.5 ? "pass" : "fail")}`}>
+                      {pendingRequests.length > 0 ? "⏳ PENDING" : (Math.abs(rideState.totalDistance - activeTC.expectedDistance) < 0.5 ? "✓ PASS" : "✗ FAIL")}
                     </span>
                   </div>
                   <div className="answer-key-row">
@@ -574,11 +583,7 @@ export default function RideSharingPanel({ onRouteUpdate, emitRideRequest, lastE
               </div>
             </div>
 
-            {rideResult && (
-              <div className={`alert ${rideResult.success ? "success" : "error"}`} id="ride-result-alert">
-                {rideResult.success ? `✅ ${rideResult.message}` : `❌ ${rideResult.reason}`}
-              </div>
-            )}
+            {/* rideResult alert removed to avoid shadowing live feed */}
 
             {liveFeed.length > 0 && (
               <div className="live-feed" ref={feedRef} id="live-feed">
