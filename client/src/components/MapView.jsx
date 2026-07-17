@@ -302,6 +302,8 @@ export default function MapView({ mode, sightseeingResult, rideState, pickingFor
           const parts = [d.address?.road, d.address?.suburb, d.address?.village, d.address?.town, d.address?.city, d.address?.state].filter(Boolean);
           name = parts.slice(0, 2).join(", ") || name;
         } catch { /* use coords fallback */ }
+        window._pickCounter = (window._pickCounter || 0) + 1;
+        name = `${name} #${window._pickCounter}`;
         onPickRef.current?.(lat, lng, name);
       });
     });
