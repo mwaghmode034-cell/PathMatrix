@@ -257,8 +257,8 @@ export default function RideSharingPanel({ onRouteUpdate, emitRideRequest, lastE
     setRideResult(null);
   };
 
-  // Find matching expected results for active test case
-  const activeTC = RIDESHARING_TESTS.find((t) => t.id === selectedTestCase);
+  // Find matching expected results for active test case (only valid in matrix mode)
+  const activeTC = matrixMode ? RIDESHARING_TESTS.find((t) => t.id === selectedTestCase) : null;
 
   // Coord field with pick button
   const CoordField = ({ label, value, onChange, idPrefix, pickKey }) => (
@@ -312,7 +312,7 @@ export default function RideSharingPanel({ onRouteUpdate, emitRideRequest, lastE
         <div className="mode-toggle-bar">
           <button
             className={`mode-toggle-btn ${!matrixMode ? "active" : ""}`}
-            onClick={() => { setMatrixMode(false); setRideResult(null); setInitError(null); }}
+            onClick={() => { setMatrixMode(false); setSelectedTestCase(""); setRideResult(null); setInitError(null); }}
             id="btn-ride-coord-mode"
           >
             Coordinate Mode

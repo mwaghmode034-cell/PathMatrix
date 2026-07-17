@@ -216,8 +216,8 @@ export default function SightseeingPanel({ onResult, onStartPick }) {
     }
   };
 
-  // Find matching expected results for active test case
-  const activeTC = SIGHTSEEING_TESTS.find((t) => t.id === selectedTestCase);
+  // Find matching expected results for active test case (only valid in matrix mode)
+  const activeTC = matrixMode ? SIGHTSEEING_TESTS.find((t) => t.id === selectedTestCase) : null;
 
   const LatLngInputs = ({ value, onChange, idPrefix, onPick }) => (
     <div style={{ display: "flex", gap: 8, alignItems: "flex-end" }}>
@@ -292,7 +292,7 @@ export default function SightseeingPanel({ onResult, onStartPick }) {
         <div className="mode-toggle-bar">
           <button
             className={`mode-toggle-btn ${!matrixMode ? "active" : ""}`}
-            onClick={() => { setMatrixMode(false); setResult(null); setError(null); }}
+            onClick={() => { setMatrixMode(false); setSelectedTestCase(""); setResult(null); setError(null); }}
             id="btn-coord-mode"
           >
             Coordinate Mode

@@ -1,6 +1,9 @@
 # PathMatrix — Intelligent Route Planning & Adaptive Optimization System
 
 > **IIT Dharwad · Coding Club · Summer of Innovation 2026**
+> **Team:** Team1 | **Developer:** Mahesh
+
+🚀 **[Live Demo (Vercel)](https://team1-pathmatrix.vercel.app/)** | ⚙️ **[Backend API (Render)](https://team1-pathmatrix.onrender.com)**
 
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)](https://nodejs.org)
 [![React](https://img.shields.io/badge/React-19-blue)](https://react.dev)
@@ -15,12 +18,12 @@
 2. [Quick Start](#2-quick-start)
 3. [Project Structure](#3-project-structure)
 4. [Algorithms](#4-algorithms)
-5. [Part A — Sightseeing: All Test Cases](#5-part-a--sightseeing-all-6-test-cases)
-6. [Part B — Ride Sharing: All Test Cases](#6-part-b--ride-sharing-all-6-test-cases)
-7. [How to Verify via Web App](#7-how-to-verify-via-web-app)
-8. [How to Verify via Terminal (Automated)](#8-how-to-verify-via-terminal-automated)
-9. [Evaluation Coverage](#9-evaluation-coverage)
-10. [Deployment](#10-deployment)
+5. [Using the Web App](#5-using-the-web-app)
+6. [Adding & Verifying Test Cases](#6-adding--verifying-test-cases)
+7. [Terminal Testing](#7-terminal-testing)
+8. [Evaluation Coverage](#8-evaluation-coverage)
+9. [Deployment](#9-deployment)
+10. [Troubleshooting](#10-troubleshooting)
 
 ---
 
@@ -35,7 +38,7 @@ PathMatrix solves two intelligent routing problems from the IIT Dharwad Summer o
 | **Algorithm** | DFS + Branch-and-Bound Pruning | Greedy O(n²) Minimum-Cost Insertion |
 | **Key Formula** | `S_eff = S × e^(−0.1 × d)` | `service_dist ≤ base_dist + Δ` |
 | **Transport** | REST API | REST + WebSocket (Socket.IO) |
-| **Map** | Mappls India + Leaflet | Same |
+| **Map** | Mappls India map + Canvas Graph | Same |
 
 ---
 
@@ -54,7 +57,7 @@ VITE_SERVER_URL=http://localhost:3001
 
 ### Step 2 — Start Backend
 ```powershell
-cd C:\Users\Mahesh\OneDrive\Desktop\PathMatrix\server
+cd PathMatrix\server
 npm install
 npm start
 # Server running at http://localhost:3001
@@ -62,7 +65,7 @@ npm start
 
 ### Step 3 — Start Frontend
 ```powershell
-cd C:\Users\Mahesh\OneDrive\Desktop\PathMatrix\client
+cd PathMatrix\client
 npm install
 npm run dev
 # App running at http://localhost:5173
@@ -77,35 +80,31 @@ Open **http://localhost:5173** in your browser.
 ```
 PathMatrix/
 │
-├── client/                         # React + Vite frontend
+├── client/                          # React + Vite frontend
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Header.jsx          # Tab bar, socket status badge
-│   │   │   ├── SightseeingPanel.jsx # Part A input form + results
-│   │   │   ├── RideSharingPanel.jsx # Part B session + live feed
-│   │   │   └── MapView.jsx         # Mappls map + canvas graph
+│   │   │   ├── Header.jsx           # Tab bar + socket status badge
+│   │   │   ├── SightseeingPanel.jsx # Part A — inputs, results, test loader
+│   │   │   ├── RideSharingPanel.jsx # Part B — session management, live feed
+│   │   │   └── MapView.jsx          # Mappls map + canvas graph visualization
 │   │   ├── data/
-│   │   │   └── testCases.js        # All 12 official test cases embedded
+│   │   │   └── testCases.js         # ← All 12 official test cases (add yours here)
 │   │   ├── hooks/
-│   │   │   └── useSocket.js        # Socket.IO real-time hook
-│   │   ├── index.css               # Design system (dark premium theme)
-│   │   ├── App.jsx                 # Root layout + map-pick orchestration
-│   │   └── main.jsx
-│   ├── .env                        # VITE_MAPPLS_TOKEN, VITE_SERVER_URL
-│   ├── index.html
-│   └── vite.config.js
+│   │   │   └── useSocket.js         # Socket.IO real-time hook
+│   │   ├── index.css                # Design system
+│   │   └── App.jsx                  # Root layout + map-pick coordination
+│   └── .env                         # VITE_MAPPLS_TOKEN, VITE_SERVER_URL
 │
 ├── server/
 │   ├── algorithms/
-│   │   ├── sightseeing.js          # Part A: DFS + branch-and-bound
-│   │   └── ridesharing.js          # Part B: greedy insertion + validation
-│   ├── index.js                    # Express + Socket.IO server
-│   └── test_runner.js              # Automated test runner (all 12 TCs)
+│   │   ├── sightseeing.js           # Part A: DFS + branch-and-bound
+│   │   └── ridesharing.js           # Part B: greedy insertion + validation
+│   ├── index.js                     # Express + Socket.IO server
+│   └── test_runner.js               # ← Automated test runner (add your tests here)
 │
-├── rulebook_extracted.txt          # Problem statement
-├── testcases_extracted.txt         # Official public test cases
-├── README.md
-└── .gitignore
+├── rulebook_extracted.txt           # Problem statement
+├── testcases_extracted.txt          # Official public test cases (reference)
+└── README.md
 ```
 
 ---
@@ -121,19 +120,19 @@ Input : start S, end E, locations L[], budget B, threshold n
 Output: route R that maximises Σ S_eff(lᵢ)
 
 1. Pre-sort L by (baseScore / dist_from_start) DESC   ← greedy heuristic
-2. Pre-compute distance cache (matrix or Haversine/Euclidean)
+2. Pre-compute all pairwise distances (matrix / Haversine / Euclidean)
 3. DFS from S:
-     for each unvisited neighbour lᵢ:
-       if distSoFar + dist(current→lᵢ) + dist(lᵢ→E) > B: SKIP  ← prune
+     for each unvisited location lᵢ:
+       if distSoFar + dist(lᵢ) + dist(lᵢ→E) > B: PRUNE (skip branch)
        effectiveScore = lᵢ.baseScore × exp(−0.1 × distSoFar)
        if category_count[lᵢ.category] ≥ n: effectiveScore × 0.9
        recurse with lᵢ added to path
-4. Track best (route, satisfaction) globally
+4. Track global best (route, total satisfaction)
 ```
 
 **Decay formula:** `S_eff = S × e^(−0.1 × d)` where `d` = cumulative distance *before* reaching the location.
 
-**Complexity:** Worst case O(n!), practical O(n × bᵈ) with pruning. Handles up to 15 locations in < 100ms.
+**Complexity:** O(n!) worst case; practical O(n × bᵈ) with pruning. Handles up to ~15 locations in < 100ms.
 
 ---
 
@@ -145,400 +144,215 @@ Output: route R that maximises Σ S_eff(lᵢ)
 Input : activeRoute R, new request (pickup P, drop D, baseDist, flexibility Δ)
 Output: updated route or REJECT
 
-for i = 1 to |R|:               ← pickup insertion position
-  for j = i to |R|:             ← drop insertion position
+for i = 1 to |R|:               ← every possible pickup insertion position
+  for j = i to |R|:             ← every possible drop insertion position
     candidate = insert P at i, D at j
-    validate(candidate):
-      1. Capacity never exceeded at any segment
-      2. Drop occurs after pickup for every request
-      3. ∀ request k: service_dist(Pk→Dk) ≤ baseDist_k + Δ_k
+    validate candidate:
+      1. Passenger count ≤ capacity at every segment
+      2. drop index > pickup index for every existing request
+      3. ∀ request k: service_dist(Pk→Dk via route) ≤ baseDist_k + Δ_k
     if valid AND dist(candidate) < bestSoFar:
       bestRoute = candidate
 
-return bestRoute (or REJECT if no valid insertion found)
+return bestRoute (or REJECT if no valid position found)
 ```
 
 **Complexity:** O(n² × r) per insertion (n = route stops, r = active requests).
 
 ---
 
-## 5. Part A — Sightseeing: All 6 Test Cases
+## 5. Using the Web App
 
-### Test Case 1 — Easy
+### Part A — Sightseeing Tab
 
-| Parameter | Value |
+The left panel has two modes you can toggle:
+
+| Mode | When to use |
 |---|---|
-| Start | **Start** |
-| End | **End** |
-| Distance Budget | 20 km |
-| Category Threshold (n) | 2 |
+| **Coordinate Mode** | Real India locations — pick from map or enter lat/lng |
+| **Distance Matrix Mode** | Abstract nodes with a given distance table (test cases) |
 
-**Locations & Scores:**
-| # | Name | Score | Category |
-|---|---|---|---|
-| 1 | Museum | 8 | Historical |
-| 2 | Park | 6 | Nature |
+**Coordinate Mode workflow:**
+1. Click `+` next to any field to enter *pick mode* — then click directly on the India map to set a location.
+2. Adjust the **Distance Budget** slider (max total km allowed).
+3. Adjust the **Category Threshold** slider (max same-category visits before penalty).
+4. Click **Optimize Route** → the map animates the optimal path and shows metrics.
 
-**Distance Matrix (km):**
-```
-         Start  Museum  Park  End
-Start      0       3     5    10
-Museum     3       0     4     7
-Park       5       4     0     5
-End       10       7     5     0
-```
-
-**Expected Answer:** `Start → Museum → Park → End` | Distance: **12 km** | Score: **12.445**
-
-**Manual calculation:**
-- Museum: `8 × e^(−0.1 × 0) = 8.000`
-- Park: `6 × e^(−0.1 × 3) = 6 × 0.7408 = 4.445`
-- Total = **12.445**
+**Distance Matrix Mode workflow:**
+1. Enter node names (Start, End, intermediate locations) with scores and categories.
+2. Paste the NxN distance matrix in the text area using the format:
+   ```
+        A    B    C
+   A    0    3    5
+   B    3    0    4
+   C    5    4    0
+   ```
+3. Click **Optimize Route** → a force-directed graph renders the optimal path.
 
 ---
 
-### Test Case 2 — Easy
+### Part B — Dynamic Ride Sharing Tab
 
-| Parameter | Value |
-|---|---|
-| Start | **Home** |
-| End | **Office** |
-| Distance Budget | 15 km |
-| Category Threshold (n) | 1 |
+**Coordinate Mode:** Pick source, destination, and pickup/drop locations from the India map.
 
-**Locations:**
-| # | Name | Score | Category |
-|---|---|---|---|
-| 1 | Cafe | 7 | Food |
-| 2 | Waterfall | 9 | Nature |
+**Distance Matrix Mode:** Enter named stops and a full distance matrix.
 
-**Distance Matrix (km):**
-```
-           Home  Cafe  Waterfall  Office
-Home         0     2       6       12
-Cafe         2     0       5       10
-Waterfall    6     5       0        6
-Office      12    10       6        0
-```
-
-**Expected Answer:** `Home → Cafe → Waterfall → Office` | Distance: **13 km** | Score: **14.369**
+**Session flow:**
+1. Set source, destination, vehicle capacity, and optionally the first request.
+2. Click **Start Ride Session** — the route initializes immediately.
+3. While the session is live, fill in a new pickup/drop and click **Send via WebSocket** to insert dynamically.
+4. The route updates in real-time — the live feed log records every insertion with timestamps.
+5. Click **Reset** to start a fresh session.
 
 ---
 
-### Test Case 3 — Medium
+## 6. Adding & Verifying Test Cases
 
-| Parameter | Value |
-|---|---|
-| Start | **City Center** |
-| End | **Beach** |
-| Distance Budget | 25 km |
-| Category Threshold (n) | 1 |
+### 6A — Loading the Official Test Cases (Web App)
 
-**Locations:**
-| # | Name | Score | Category |
-|---|---|---|---|
-| 1 | Fort | 10 | Historical |
-| 2 | Temple | 8 | Historical |
-| 3 | Garden | 7 | Nature |
+All 12 official test cases (6 Part A + 6 Part B) are embedded in the app.
 
-**Distance Matrix (km):**
-```
-             City Center  Fort  Temple  Garden  Beach
-City Center       0         4      6       8     15
-Fort              4         0      3       6     12
-Temple            6         3      0       4     10
-Garden            8         6      4       0      7
-Beach            15        12     10       7      0
-```
+**Part A:**
+1. Switch to **Distance Matrix Mode** in the Sightseeing tab.
+2. Open the **"Load Official Test Case"** dropdown → pick any test (TC1–TC6).
+3. Click **Optimize Route**.
+4. The **Answer Key Comparison** section shows `✓ PASS` / `✗ FAIL` for route, distance, and score.
 
-**Expected Answer:** `City Center → Fort → Temple → Garden → Beach` | Distance: **18 km** | Score: **18.302**
-
-> **Note:** Temple is the 2nd Historical (threshold=1), so it gets a 10% penalty: `8 × e^(−0.1×4) × 0.9 = 4.826`
+**Part B:**
+1. Switch to **Distance Matrix Mode** in the Ride Sharing tab.
+2. Open the **"Load Official Test Case"** dropdown → pick any test (B1–B6).
+3. Click **Start Ride Session** (initializes with the first request).
+4. If the test has a second request, click **Send via WebSocket** to insert it.
+5. The **Answer Key Comparison** shows the expected route and whether the distance matches.
 
 ---
 
-### Test Case 4 — Medium
+### 6B — Entering a Custom Test Case (Web App)
 
-| Parameter | Value |
-|---|---|
-| Start | **Station** |
-| End | **Airport** |
-| Distance Budget | 30 km |
-| Category Threshold (n) | 1 |
+#### Custom Part A test (Distance Matrix Mode)
 
-**Locations:**
-| # | Name | Score | Category |
-|---|---|---|---|
-| 1 | Zoo | 9 | Nature |
-| 2 | Restaurant | 6 | Food |
-| 3 | Mosque | 8 | Historical |
-| 4 | Mall | 5 | Food |
+1. Switch to **Distance Matrix Mode**.
+2. Enter your **Start** and **End** node names.
+3. Click **+ Add Location** for each intermediate location; fill in:
+   - Name, Category (Historical / Nature / Food), Score (0–10)
+4. Set **Distance Budget** and **Category Threshold** via sliders.
+5. Paste your **distance matrix** — one row per line, first row = column headers:
+   ```
+        Start  LocA  LocB  End
+   Start   0     4     8    15
+   LocA    4     0     3     9
+   LocB    8     3     0     6
+   End    15     9     6     0
+   ```
+   The parser accepts space-separated or tab-separated values.
+6. When the matrix parses successfully, a green **"✓ Parsed (N nodes)"** badge appears.
+7. Click **Optimize Route** to run.
 
-**Distance Matrix (km):**
-```
-            Station  Zoo  Restaurant  Mosque  Mall  Airport
-Station        0      5       3         7      4     18
-Zoo            5      0       6         5      8     14
-Restaurant     3      6       0         4      2     15
-Mosque         7      5       4         0      6     12
-Mall           4      8       2         6      0     14
-Airport       18     14      15        12     14      0
-```
+#### Custom Part A test (Coordinate Mode)
 
-**Expected Answer:** `Station → Restaurant → Mall → Mosque → Zoo → Airport` | Distance: **30 km** | Score: **17.182**
+1. Stay in **Coordinate Mode**.
+2. Enter Start/End names + coordinates (or use the `+` map picker).
+3. Add locations with lat/lng, category, and score.
+4. Haversine distances are computed automatically — no matrix needed.
+5. Click **Optimize Route**.
+
+#### Custom Part B test (Distance Matrix Mode)
+
+1. Switch to **Distance Matrix Mode** in the Ride Sharing tab.
+2. Enter **Source** and **Destination** node names.
+3. Set **Vehicle Capacity**.
+4. Fill in the **Initial Request**: pickup name, drop name, base distance, flexibility (Δ).
+5. Paste the **distance matrix** (same format as Part A).
+6. Click **Start Ride Session**.
+7. To add more dynamic requests, fill the **"Send New Ride Request"** form and click **Send via WebSocket**.
 
 ---
 
-### Test Case 5 — Hard
+### 6C — Adding a Permanent Test Case to the App
 
-| Parameter | Value |
-|---|---|
-| Start | **Hotel** |
-| End | **Hilltop** |
-| Distance Budget | 35 km |
-| Category Threshold (n) | 1 |
+To add a new test case that appears in the "Load Official Test Case" dropdown:
 
-**Locations:**
-| # | Name | Score | Category |
-|---|---|---|---|
-| 1 | Castle | 10 | Historical |
-| 2 | Ruins | 8 | Historical |
-| 3 | Lake | 9 | Nature |
-| 4 | Forest | 7 | Nature |
-| 5 | Bistro | 6 | Food |
+**Open** `client/src/data/testCases.js`.
 
-**Distance Matrix (km):**
-```
-         Hotel  Castle  Ruins  Lake  Forest  Bistro  Hilltop
-Hotel      0       5      8     6     10       3      22
-Castle     5       0      4     7      9       6      18
-Ruins      8       4      0     5      7       8      16
-Lake       6       7      5     0      4       7      14
-Forest    10       9      7     4      0       9      12
-Bistro     3       6      8     7      9       0      20
-Hilltop   22      18     16    14     12      20       0
+#### Part A — add to the `SIGHTSEEING_TESTS` array:
+
+```js
+{
+  id: "a7",                          // unique ID
+  label: "My Custom TC — Medium",    // shown in dropdown
+  description: "Optional description shown below the dropdown",
+  start: { name: "Alpha" },
+  end:   { name: "Omega" },
+  budget: 30,
+  threshold: 1,
+  locations: [
+    { name: "SiteX", baseScore: 8, category: "Historical" },
+    { name: "SiteY", baseScore: 7, category: "Nature" },
+    { name: "SiteZ", baseScore: 9, category: "Food" },
+  ],
+  distanceMatrix: {
+    Alpha: { Alpha: 0, SiteX: 4, SiteY: 7, SiteZ: 10, Omega: 20 },
+    SiteX: { Alpha: 4, SiteX: 0, SiteY: 3, SiteZ:  6, Omega: 16 },
+    SiteY: { Alpha: 7, SiteX: 3, SiteY: 0, SiteZ:  4, Omega: 12 },
+    SiteZ: { Alpha:10, SiteX: 6, SiteY: 4, SiteZ:  0, Omega:  9 },
+    Omega: { Alpha:20, SiteX:16, SiteY:12, SiteZ:  9, Omega:  0 },
+  },
+  expectedRoute:   ["Alpha", "SiteX", "SiteY", "SiteZ", "Omega"],  // optional
+  expectedDistance: 20,    // optional — shows PASS/FAIL badge
+  expectedScore:    18.5,  // optional — shows PASS/FAIL badge
+},
 ```
 
-**Expected Answer:** `Hotel → Bistro → Castle → Ruins → Lake → Forest → Hilltop` | Distance: **34 km** | Score: **19.83**
+#### Part B — add to the `RIDESHARING_TESTS` array:
 
----
-
-### Test Case 6 — Hard
-
-| Parameter | Value |
-|---|---|
-| Start | **Depot** |
-| End | **Lighthouse** |
-| Distance Budget | 40 km |
-| Category Threshold (n) | 1 |
-
-**Locations:**
-| # | Name | Score | Category |
-|---|---|---|---|
-| 1 | Shrine | 9 | Historical |
-| 2 | Monastery | 8 | Historical |
-| 3 | Vineyard | 7 | Nature |
-| 4 | Cliff | 9 | Nature |
-| 5 | Bakery | 5 | Food |
-| 6 | Diner | 6 | Food |
-
-**Distance Matrix (km):**
-```
-            Depot  Shrine  Monastery  Vineyard  Cliff  Bakery  Diner  Lighthouse
-Depot         0       6        9         7       11      4       5       25
-Shrine        6       0        4         8       10      7       8       20
-Monastery     9       4        0         6        8      9      10       18
-Vineyard      7       8        6         0        5      8       9       16
-Cliff        11      10        8         5        0     10      11       14
-Bakery        4       7        9         8       10      0       3       22
-Diner         5       8       10         9       11      3       0       21
-Lighthouse   25      20       18        16       14     22      21        0
+```js
+{
+  id: "b7",
+  label: "My Custom Ride TC",
+  source:      { name: "Start" },
+  destination: { name: "End" },
+  capacity: 2,
+  requests: [
+    { pickup: { name: "A" }, drop: { name: "B" }, baseDist: 6, flexibility: 2 },
+    { pickup: { name: "C" }, drop: { name: "D" }, baseDist: 5, flexibility: 3 },
+  ],
+  distanceMatrix: {
+    Start: { A: 3, B: 9,  C: 6,  D: 12, End: 18 },
+    A:     { Start: 3, B: 6,  C: 4,  D: 10, End: 15 },
+    B:     { Start: 9, A: 6,  C: 3,  D:  5, End: 10 },
+    C:     { Start: 6, A: 4,  B: 3,  D:  5, End: 12 },
+    D:     { Start:12, A:10,  B: 5,  C:  5, End:  7 },
+    End:   { Start:18, A:15,  B:10,  C: 12, D:  7  },
+  },
+  expectedRoute:    ["Start", "A", "C", "B", "D", "End"],  // optional
+  expectedDistance: 23,   // optional
+},
 ```
 
-**Expected Answer:** `Depot → Shrine → Monastery → Cliff → Vineyard → Lighthouse` | Distance: **39 km** | Score: **17.303**
+Save the file — the dropdown updates immediately (hot reload).
 
 ---
 
-## 6. Part B — Ride Sharing: All 6 Test Cases
+### 6D — Adding a Test to the Automated Test Runner
 
-### Test Case 1 — Easy (1 Request)
-
-**Setup:** Source: S | Destination: E | Capacity: 2
-
-| # | Pickup | Drop | Base Dist | Flexibility Δ |
-|---|---|---|---|---|
-| 1 | P1 | D1 | 5 km | 2 km |
-
-**Matrix:** `S→P1=4, P1→D1=5, D1→E=5`
-
-**Expected Route:** `S → P1 → D1 → E` | Distance: **14 km**
-**Constraint check:** `d(P1→D1) = 5 ≤ 5+2 = 7 ✓`
+Open `server/test_runner.js` and add to the appropriate array (`SIGHTSEEING_TESTS` or `RIDESHARING_TESTS`) using the same JSON format as above. The test runner will automatically include it in the next run.
 
 ---
 
-### Test Case 2 — Easy (Zero Flexibility)
+## 7. Terminal Testing
 
-**Setup:** Source: S | Destination: E | Capacity: 3
-
-| # | Pickup | Drop | Base Dist | Flexibility Δ |
-|---|---|---|---|---|
-| 1 | P1 | D1 | 7 km | 0 km |
-
-**Matrix:** `S→P1=3, P1→D1=7, D1→E=6`
-
-**Expected Route:** `S → P1 → D1 → E` | Distance: **16 km**
-**Note:** Δ=0 means no detour allowed — must service P1→D1 directly.
-
----
-
-### Test Case 3 — Easy (2 Sequential Requests)
-
-**Setup:** Source: S | Destination: E | Capacity: 2
-
-| # | Pickup | Drop | Base Dist | Flexibility Δ |
-|---|---|---|---|---|
-| 1 | P1 | D1 | 6 km | 1 km |
-| 2 | P2 | D2 | 5 km | 2 km |
-
-**Matrix:**
-```
-     S   P1  D1  P2  D2   E
-S    0    3   8  11  15   20
-P1   3    0   6   9  13   17
-D1   8    6   0   4   8   12
-P2  11    9   4   0   5    9
-D2  15   13   8   5   0    6
-E   20   17  12   9   6    0
-```
-
-**Expected Route:** `S → P1 → D1 → P2 → D2 → E` | Distance: **24 km**
-
----
-
-### Test Case 4 — Easy (Interleaving Infeasible)
-
-**Setup:** Source: S | Destination: E | Capacity: 2
-
-| # | Pickup | Drop | Base Dist | Flexibility Δ |
-|---|---|---|---|---|
-| 1 | P1 | D1 | 6 km | 3 km |
-| 2 | P2 | D2 | 5 km | 1 km |
-
-**Expected Route:** `S → P1 → D1 → P2 → D2 → E` | Distance: **30 km**
-**Note:** Interleaving fails because R2 has tight Δ=1. Sequential is the only valid solution.
-
----
-
-### Test Case 5 — Medium (Interleaving Feasible)
-
-**Setup:** Source: S | Destination: E | Capacity: 2
-
-| # | Pickup | Drop | Base Dist | Flexibility Δ |
-|---|---|---|---|---|
-| 1 | A | B | 7 km | 2 km |
-| 2 | C | D | 7 km | 3 km |
-
-**Expected Route:** `S → A → C → B → D → E` | Distance: **25 km**
-
-**Passenger count at each stop:**
-| Stop | Event | Passengers |
-|---|---|---|
-| S | — | 0 |
-| A | Pickup R1 | 1 |
-| C | Pickup R2 | 2 |
-| B | Drop R1 | 1 |
-| D | Drop R2 | 0 |
-| E | — | 0 |
-
----
-
-### Test Case 6 — Medium (Capacity=1, Sequential Only)
-
-**Setup:** Source: S | Destination: E | Capacity: **1**
-
-| # | Pickup | Drop | Base Dist | Flexibility Δ |
-|---|---|---|---|---|
-| 1 | P1 | D1 | 7 km | 2 km |
-| 2 | P2 | D2 | 4 km | 2 km |
-
-**Expected Route:** `S → P1 → D1 → P2 → D2 → E` | Distance: **25 km**
-**Note:** C=1 forbids interleaving (two passengers simultaneously is impossible).
-
----
-
-## 7. How to Verify via Web App
-
-### Part A — Sightseeing
-
-1. **Open** `http://localhost:5173` and click the **"Sightseeing Optimizer"** tab.
-2. **Switch** to **"Distance Matrix Mode"** (button at top of left panel).
-3. **Click the dropdown** labelled **"Load Official Test Case"** → select any TC (TC1–TC6).
-   - The form auto-fills with the correct locations, scores, matrix, budget, and threshold.
-4. **Click "Optimize Route"** (teal button at the bottom).
-5. **Check results** in the right-side panel:
-   - ✅ **Route Sequence** — colored chips matching expected route
-   - ✅ **Answer Key Comparison** — PASS/FAIL badges for score and distance
-   - ✅ **Score Breakdown Table** — per-stop decay calculation
-   - ✅ **Map overlay** shows Satisfaction, Distance, Runtime, Nodes explored
-
-> To verify **your own custom input:** Switch to **"Coordinate Mode"**, fill in Start/End coordinates (or click `+` to pick from map), add locations with lat/lng/category/score, adjust sliders, and hit **Optimize**.
-
----
-
-### Part B — Ride Sharing
-
-1. Click the **"Dynamic Ride Sharing"** tab.
-2. Switch to **"Distance Matrix Mode"**.
-3. Click the dropdown **"Load Official Test Case"** → select TC (B1–B6).
-4. Click **"Start Ride Session"** (violet button).
-   - The route is initialized with the first request automatically.
-5. For test cases with **2 requests**, click **"Send via WebSocket"** to insert the second request dynamically.
-6. **Check results:**
-   - ✅ **Route chips** — colored by stop type (pickup=blue, drop=red)
-   - ✅ **Passenger Table** — occupancy at each stop
-   - ✅ **Answer Key Comparison** — distance PASS/FAIL
-   - ✅ **Live Feed** — real-time insertion log with timestamps
-
-> For **custom inputs:** Switch to Coordinate Mode → pick Source/Destination from map → set capacity → enter pickup/drop coordinates → Start Session → add more requests live.
-
----
-
-## 8. How to Verify via Terminal (Automated)
-
-The automated test runner sends all test cases to the live server and prints PASS/FAIL results.
-
-### Step 1 — Make sure the server is running
+### 7A — Run All Official Tests (requires server)
 
 ```powershell
-# Terminal 1
-cd C:\Users\Mahesh\OneDrive\Desktop\PathMatrix\server
+# Terminal 1 — start server first
+cd PathMatrix\server
 npm start
-```
 
-### Step 2 — The test runner uses port 3005 by default. Fix the port:
-
-> **Note:** `test_runner.js` connects to port 3005. Change the `SERVER` constant to match your running server port (3001):
-
-```powershell
-# Edit line 236 in test_runner.js to use port 3001:
-# const SERVER = "http://localhost:3001";
-```
-
-Or run directly by patching the port:
-```powershell
-# Terminal 2
-cd C:\Users\Mahesh\OneDrive\Desktop\PathMatrix\server
-node -e "process.env.PORT='3001'" test_runner.js
-```
-
-Or simply open `test_runner.js`, change line 236 from `3005` → `3001`, then:
-
-```powershell
+# Terminal 2 — run all 12 tests
 node test_runner.js
 ```
 
-### Expected output:
-
+Expected output:
 ```
 ═══════════════════════════════════════════════════
   PathMatrix Test Runner — Official Public Tests
@@ -548,17 +362,10 @@ node test_runner.js
 
   ✅ PASS Test Case 1 — Easy
     Route:    Start → Museum → Park → End ✓
-    Distance: 12 ✓
-    Score:    12.4449 ✓
-    Runtime:  2ms
+    Distance: 12 ✓    Score: 12.4449 ✓    Runtime: 2ms
 
-  ✅ PASS Test Case 2 — Easy
-    Route:    Home → Cafe → Waterfall → Office ✓
-    Distance: 13 ✓
-    Score:    14.3687 ✓
-    Runtime:  1ms
-
-  ... (all 6 Part A tests) ...
+  ✅ PASS Test Case 2 — Easy ...
+  ...
 
 ── Part B: Dynamic Ride Sharing ──
 
@@ -566,88 +373,200 @@ node test_runner.js
     Route:    S → P1 → D1 → E
     Distance: 14 ✓
 
-  ... (all Part B tests) ...
+  ...
 
 ═══════════════════════════════════════════════════
   Results: 10/10 tests passed
 ═══════════════════════════════════════════════════
 ```
 
-### Quick Algorithm-Only Test (No Server Needed)
-
-Test the sightseeing algorithm directly:
-
+To run against a different server URL:
 ```powershell
-cd C:\Users\Mahesh\OneDrive\Desktop\PathMatrix\server
-node -e "
-const { calculateSightseeingRoute } = require('./algorithms/sightseeing');
-const r = calculateSightseeingRoute(
-  { name: 'Start' }, { name: 'End' },
-  [{ name: 'Museum', baseScore: 8, category: 'Historical' }, { name: 'Park', baseScore: 6, category: 'Nature' }],
-  20, 2,
-  { Start: { Museum: 3, Park: 5, End: 10 }, Museum: { Start: 3, Park: 4, End: 7 }, Park: { Start: 5, Museum: 4, End: 5 }, End: { Start: 10, Museum: 7, Park: 5 } }
-);
-console.log('Route:', r.bestRoute.map(s=>s.name).join(' → '));
-console.log('Score:', r.maxSatisfaction, '(expected 12.445)');
-console.log('Distance:', r.totalDistance, 'km (expected 12)');
-"
-```
-
-Test the ride-sharing insertion directly:
-
-```powershell
-node -e "
-const { evaluateInsertion, getDistFn } = require('./algorithms/ridesharing');
-const dm = { S: { P1: 4, D1: 11, E: 15 }, P1: { S: 4, D1: 5, E: 12 }, D1: { S: 11, P1: 5, E: 5 }, E: { S: 15, P1: 12, D1: 5 } };
-const route = [{ name:'S', type:'waypoint', label:'S' }, { name:'E', type:'waypoint', label:'E' }];
-const r = evaluateInsertion(route, { id:1, pickup:{name:'P1'}, drop:{name:'D1'}, baseDist:5, flexibility:2 }, [], 2, dm);
-console.log('Success:', r.success);
-console.log('Route:', r.updatedRoute.map(s=>s.label||s.name).join(' → '));
-console.log('Distance:', r.totalDistance, '(expected 14)');
-console.log('Passengers:', r.passengerCounts);
-"
-```
-
-### Test via REST API with curl / PowerShell
-
-```powershell
-# Part A — Test Case 1 via REST
-Invoke-WebRequest -Method POST -Uri http://localhost:3001/api/route/sightseeing `
-  -ContentType "application/json" `
-  -Body '{"start":{"name":"Start"},"end":{"name":"End"},"budget":20,"threshold":2,"locations":[{"name":"Museum","baseScore":8,"category":"Historical"},{"name":"Park","baseScore":6,"category":"Nature"}],"distanceMatrix":{"Start":{"Museum":3,"Park":5,"End":10},"Museum":{"Start":3,"Park":4,"End":7},"Park":{"Start":5,"Museum":4,"End":5},"End":{"Start":10,"Museum":7,"Park":5}}}' | ConvertFrom-Json | Select-Object maxSatisfaction, totalDistance
-```
-
-```powershell
-# Part B — Initialize ride session
-Invoke-WebRequest -Method POST -Uri http://localhost:3001/api/ride/init `
-  -ContentType "application/json" `
-  -Body '{"source":{"name":"S"},"destination":{"name":"E"},"capacity":2,"firstRequest":{"pickup":{"name":"P1"},"drop":{"name":"D1"},"baseDist":5,"flexibility":2},"distanceMatrix":{"S":{"P1":4,"D1":11,"E":15},"P1":{"S":4,"D1":5,"E":12},"D1":{"S":11,"P1":5,"E":5},"E":{"S":15,"P1":12,"D1":5}}}' | ConvertFrom-Json | Select-Object totalDistance, requestCount
+SERVER_URL=http://your-deployed-url.com node test_runner.js
 ```
 
 ---
 
-## 9. Evaluation Coverage
+### 7B — Test the Algorithm Directly (No Server)
+
+**Part A — custom sightseeing scenario:**
+
+```powershell
+cd PathMatrix\server
+node -e "
+const { calculateSightseeingRoute } = require('./algorithms/sightseeing');
+
+// Define your test scenario
+const start = { name: 'Alpha' };
+const end   = { name: 'Omega' };
+const locations = [
+  { name: 'SiteX', baseScore: 8, category: 'Historical' },
+  { name: 'SiteY', baseScore: 7, category: 'Nature' },
+  { name: 'SiteZ', baseScore: 9, category: 'Food' },
+];
+const budget    = 30;
+const threshold = 1;
+const distanceMatrix = {
+  Alpha: { SiteX: 4, SiteY: 7, SiteZ: 10, Omega: 20 },
+  SiteX: { Alpha: 4, SiteY: 3, SiteZ:  6, Omega: 16 },
+  SiteY: { Alpha: 7, SiteX: 3, SiteZ:  4, Omega: 12 },
+  SiteZ: { Alpha:10, SiteX: 6, SiteY:  4, Omega:  9 },
+  Omega: { Alpha:20, SiteX:16, SiteY: 12, SiteZ:  9 },
+};
+
+const r = calculateSightseeingRoute(start, end, locations, budget, threshold, distanceMatrix);
+console.log('Route:   ', r.bestRoute.map(s => s.name).join(' → '));
+console.log('Score:   ', r.maxSatisfaction);
+console.log('Distance:', r.totalDistance, 'km');
+console.log('Runtime: ', r.stats.runtime, 'ms');
+console.log('Breakdown:');
+r.bestRoute.filter(s => s.effectiveScore != null).forEach(s =>
+  console.log(' ', s.name, '| cumDist:', s.cumDistBefore, '| eff:', s.effectiveScore)
+);
+"
+```
+
+**Part B — custom ride insertion scenario:**
+
+```powershell
+node -e "
+const { evaluateInsertion } = require('./algorithms/ridesharing');
+
+const distanceMatrix = {
+  S: { A: 3, B: 9, C: 6, D: 12, E: 18 },
+  A: { S: 3, B: 6, C: 4, D: 10, E: 15 },
+  B: { S: 9, A: 6, C: 3, D:  5, E: 10 },
+  C: { S: 6, A: 4, B: 3, D:  5, E: 12 },
+  D: { S:12, A:10, B: 5, C:  5, E:  7 },
+  E: { S:18, A:15, B:10, C: 12, D:  7 },
+};
+
+// Initial route: just S → E
+let route = [
+  { name: 'S', type: 'waypoint', label: 'S' },
+  { name: 'E', type: 'waypoint', label: 'E' },
+];
+let requests = [];
+
+// Insert first request
+const r1 = evaluateInsertion(
+  route,
+  { id: 1, pickup: { name: 'A' }, drop: { name: 'B' }, baseDist: 6, flexibility: 2 },
+  requests, 2, distanceMatrix
+);
+route = r1.updatedRoute;
+requests.push({ id: 1, pickup: { name: 'A' }, drop: { name: 'B' }, baseDist: 6, flexibility: 2 });
+console.log('After R1:', route.map(s => s.label || s.name).join(' → '), '| dist:', r1.totalDistance);
+
+// Insert second request dynamically
+const r2 = evaluateInsertion(
+  route,
+  { id: 2, pickup: { name: 'C' }, drop: { name: 'D' }, baseDist: 5, flexibility: 3 },
+  requests, 2, distanceMatrix
+);
+console.log('After R2:', r2.updatedRoute.map(s => s.label || s.name).join(' → '), '| dist:', r2.totalDistance);
+console.log('Passengers:', r2.passengerCounts);
+console.log('Insertion runtime:', r2.stats.runtime, 'ms');
+"
+```
+
+---
+
+### 7C — Test via REST API (PowerShell)
+
+Both endpoints accept the same JSON format the web app sends. You can craft any scenario:
+
+**Part A — any custom scenario:**
+```powershell
+$body = @{
+  start  = @{ name = "Alpha" }
+  end    = @{ name = "Omega" }
+  budget = 30; threshold = 1
+  locations = @(
+    @{ name = "SiteX"; baseScore = 8; category = "Historical" }
+    @{ name = "SiteY"; baseScore = 7; category = "Nature"     }
+  )
+  distanceMatrix = @{
+    Alpha = @{ SiteX = 4; SiteY = 7; Omega = 20 }
+    SiteX = @{ Alpha = 4; SiteY = 3; Omega = 16 }
+    SiteY = @{ Alpha = 7; SiteX = 3; Omega = 12 }
+    Omega = @{ Alpha = 20; SiteX = 16; SiteY = 12 }
+  }
+} | ConvertTo-Json -Depth 5
+
+Invoke-RestMethod -Method POST -Uri http://localhost:3001/api/route/sightseeing `
+  -ContentType "application/json" -Body $body |
+  Select-Object maxSatisfaction, totalDistance, @{n='route';e={$_.bestRoute.name -join ' → '}}
+```
+
+**Part B — initialize session + add request:**
+```powershell
+# Step 1: init
+$init = @{
+  source      = @{ name = "S" }
+  destination = @{ name = "E" }
+  capacity    = 2
+  firstRequest = @{
+    pickup = @{ name = "A" }; drop = @{ name = "B" }
+    baseDist = 6; flexibility = 2
+  }
+  distanceMatrix = @{
+    S = @{ A = 3; B = 9; E = 18 }
+    A = @{ S = 3; B = 6; E = 15 }
+    B = @{ S = 9; A = 6; E = 10 }
+    E = @{ S = 18; A = 15; B = 10 }
+  }
+} | ConvertTo-Json -Depth 5
+
+Invoke-RestMethod -Method POST -Uri http://localhost:3001/api/ride/init `
+  -ContentType "application/json" -Body $init |
+  Select-Object totalDistance, requestCount
+
+# Step 2: add dynamic request
+$req = @{
+  pickup = @{ name = "C" }; drop = @{ name = "D" }
+  baseDist = 5; flexibility = 3
+  distanceMatrix = @{
+    C = @{ S = 6; A = 4; B = 3; D = 5; E = 12 }
+    D = @{ S = 12; A = 10; B = 5; C = 5; E = 7 }
+  }
+} | ConvertTo-Json -Depth 5
+
+Invoke-RestMethod -Method POST -Uri http://localhost:3001/api/ride/request `
+  -ContentType "application/json" -Body $req |
+  Select-Object success, totalDistance
+```
+
+**Check current ride state at any time:**
+```powershell
+Invoke-RestMethod http://localhost:3001/api/ride/state
+```
+
+**Reset the session:**
+```powershell
+Invoke-RestMethod -Method POST http://localhost:3001/api/ride/reset
+```
+
+---
+
+## 8. Evaluation Coverage
 
 | Criterion | Weight | What we deliver |
 |---|---|---|
-| **Algorithm Performance** | 40% | All 12 test cases pass; correct constraint handling (decay, penalty, capacity, flexibility, pickup-before-drop) |
-| **Algorithm Efficiency** | 20% | Runtime shown in ms; DFS prunes aggressively; O(n²) insertion is incremental (no full recompute) |
-| **Distance Optimization** | 15% | Sightseeing: budget-constrained; Ride Sharing: minimum-cost insertion selected among all valid positions |
-| **Web Application** | 25% | Real-time Socket.IO, India map (Mappls), interactive test case loader, answer-key comparison in-app |
-| **🌟 Bonus: 3D/Animation** | +15% | Canvas force-directed graph, route polyline animation, per-stop score table (matches dry-run format) |
+| **Algorithm Performance** | 40% | All 12 official test cases pass; correct decay, penalty, capacity, flexibility, and ordering constraints |
+| **Algorithm Efficiency** | 20% | Runtime shown in ms for every result; DFS prunes aggressively; ride insertion is incremental |
+| **Distance Optimization** | 15% | Sightseeing: budget-constrained optimal; Ride Sharing: minimum-cost insertion among all valid positions |
+| **Web Application** | 25% | Real-time Socket.IO, India map (Mappls), interactive test loader, in-app answer key comparison |
+| **🌟 Bonus: Animation** | +15% | Canvas force-directed graph, route polylines with glow, per-stop score breakdown table |
 
 ---
 
-## 10. Deployment
+## 9. Deployment
 
 ### Option A — Local (instant)
 ```powershell
-# Terminal 1: server
-cd server && npm start
-
-# Terminal 2: frontend
-cd client && npm run dev
-
+cd server && npm start          # Terminal 1
+cd client && npm run dev        # Terminal 2
 # Open http://localhost:5173
 ```
 
@@ -655,33 +574,31 @@ cd client && npm run dev
 
 **Backend → [render.com](https://render.com)**
 - New Web Service → connect GitHub repo
-- Root: `server` | Build: `npm install` | Start: `node index.js`
+- Root Directory: `server` | Build: `npm install` | Start: `node index.js`
 
 **Frontend → [vercel.com](https://vercel.com)**
-- New Project → import repo
-- Root: `client` | Framework: Vite
-- Env vars:
-  - `VITE_MAPPLS_TOKEN` = your token
-  - `VITE_SERVER_URL` = your Render URL
+- New Project → import repo | Root Directory: `client` | Framework: Vite
+- Environment Variables:
+  - `VITE_MAPPLS_TOKEN` = your Mappls token
+  - `VITE_SERVER_URL` = your Render backend URL
 
 ### Option C — Quick Share (ngrok)
 ```powershell
-# After starting locally
-ngrok http 5173
-# Share the HTTPS URL
+ngrok http 5173    # after starting locally — share the printed HTTPS URL
 ```
 
 ---
 
-## Troubleshooting
+## 10. Troubleshooting
 
 | Issue | Fix |
 |---|---|
-| Map shows blank | Check `VITE_MAPPLS_TOKEN` in `client/.env` |
-| Header shows "Offline" | Server not running — start `npm start` in `/server` |
-| Test runner fails "ECONNREFUSED" | Change port in `test_runner.js` line 236: `3005 → 3001` |
-| CORS errors in browser | Verify `VITE_SERVER_URL` matches the running server |
-| Render free tier is slow | First request takes ~30s (cold start) — expected |
+| Map shows blank | Add `VITE_MAPPLS_TOKEN` to `client/.env` and restart `npm run dev` |
+| Header shows "Offline" | Backend not running — run `npm start` in `server/` |
+| Matrix shows "✗ Invalid format" | First row must be column headers; values space/tab separated |
+| Test runner fails with ECONNREFUSED | Start the server first: `npm start` in `server/` |
+| Custom test case not in dropdown | Check that the `id` field is unique in `testCases.js` |
+| Render free tier cold start | First request after inactivity takes ~30s — expected on free tier |
 
 ---
 

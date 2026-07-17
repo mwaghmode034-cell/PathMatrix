@@ -1199,4 +1199,5 @@ input[type="range"]::-webkit-slider-thumb:hover {
   .side-panel { width: 100%; height: 50vh; }
   .map-area { height: 50vh; }
   .header-tabs { display: none; }
+  .map-overlay-info { display: none; }
 }
