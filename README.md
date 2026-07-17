@@ -2,7 +2,7 @@
 
 > **Summer of Innovation (SoI) 2026 · Coding Club, IIT Dharwad**
 > **Team:** Team1 | **Developer:** Mahesh Waghmode
-> **Project Name:** PathMatrix — Intelligent Route Planning & Adaptive Optimization System
+> **Project:** Intelligent Route Planning & Adaptive Optimization System
 
 🚀 **[Live Demo → team1-pathmatrix.vercel.app](https://team1-pathmatrix.vercel.app/)**
 ⚙️ **[Backend API → team1-pathmatrix.onrender.com](https://team1-pathmatrix.onrender.com)**
@@ -32,7 +32,7 @@
 
 ## 1. What This Project Does
 
-PathMatrix is a full-stack web application solving **both** problems from the IIT Dharwad Summer of Innovation 2026 rulebook.
+Our project is a full-stack web application solving **both** problems from the PathMatrix - IIT Dharwad Summer of Innovation 2026.
 
 | | **Part A — Sightseeing Optimizer** | **Part B — Dynamic Ride Sharing** |
 |---|---|---|
