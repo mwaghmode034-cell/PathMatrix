@@ -5,3 +5,7 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+tech/
+
+# Allow .env.example to be committed (template for contributors)
+!.env.example
